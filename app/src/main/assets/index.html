@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+body {
+  margin:0;
+  background:#05070d;
+  color:cyan;
+  font-family:sans-serif;
+  text-align:center;
+}
+.core {
+  width:140px;
+  height:140px;
+  margin:80px auto;
+  border-radius:50%;
+  background:cyan;
+  box-shadow:0 0 60px cyan;
+}
+button {
+  margin:10px;
+  padding:12px 20px;
+  border-radius:20px;
+  border:1px solid cyan;
+  background:transparent;
+  color:cyan;
+}
+</style>
+</head>
+<body>
+
+<h2>AURA CORE</h2>
+
+<div class="core"></div>
+
+<button onclick="sendCommand('scan')">Scan</button>
+<button onclick="sendCommand('boost')">Boost</button>
+<button onclick="sendCommand('secure')">Secure</button>
+
+<script>
+function sendCommand(cmd){
+  Android.sendCommand(cmd);
+}
+</script>
+
+</body>
+</html>
