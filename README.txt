@@ -15,4 +15,6 @@ Features:
 - Secure: checks screen lock, USB debugging, unknown app installs, WebView hardening and network
 - Check update: reads the latest GitHub release of this repo and compares it with the app version
 - Voice: text-to-speech output and Android speech recognition input
+- Pillars screen: shows the six AuraOS pillars with honest status (Built, Partial, Planned, Not built)
 - JS to Android bridges: AuraNative (system features) and Android (AuraBrain text replies)
+- Master spec and status matrix: docs/AURAOS_MASTER_SPEC.md
