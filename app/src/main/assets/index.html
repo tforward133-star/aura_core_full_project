@@ -3,54 +3,512 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <style>
+* { box-sizing:border-box; }
+html, body { height:100%; }
 body {
   margin:0;
-  background:#05070d;
-  color:cyan;
+  background:#03050a;
+  color:#9fe8ff;
   font-family:sans-serif;
   text-align:center;
+  padding-bottom:24px;
 }
-.core {
-  width:140px;
-  height:140px;
-  margin:80px auto;
-  border-radius:50%;
-  background:cyan;
-  box-shadow:0 0 60px cyan;
+
+/* ---------- boot screen ---------- */
+#boot {
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:#000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  transition:opacity 0.7s ease;
+  cursor:pointer;
 }
-#output {
-  margin-top:30px;
-  padding:0 20px;
-  min-height:24px;
-  color:white;
+.boot-logo {
+  width:220px;
+  max-width:60vw;
+  height:auto;
+  filter:drop-shadow(0 0 24px rgba(60,200,255,0.45));
+  animation:bootGlow 1.8s ease-in-out infinite alternate;
 }
+@keyframes bootGlow {
+  from { filter:drop-shadow(0 0 12px rgba(60,200,255,0.3)); }
+  to { filter:drop-shadow(0 0 36px rgba(90,220,255,0.7)); }
+}
+.boot-bar {
+  width:220px;
+  height:4px;
+  margin-top:26px;
+  background:#0d1a24;
+  border-radius:2px;
+  overflow:hidden;
+}
+#boot-fill {
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg, #32ff96, #28e6ff, #3c82ff, #ff46aa, #ff374b);
+  transition:width 0.35s ease;
+}
+.boot-log {
+  margin-top:14px;
+  min-height:18px;
+  font-size:11px;
+  color:#7fd7e8;
+  max-width:80vw;
+}
+.boot-hint {
+  position:absolute;
+  bottom:24px;
+  font-size:10px;
+  color:#3a5a68;
+  letter-spacing:1px;
+}
+
+.grad-text {
+  background:linear-gradient(90deg, #32ff96, #28e6ff, #3c82ff, #ff46aa, #ff374b);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+/* ---------- dashboard ---------- */
+#topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 16px;
+  border-bottom:1px solid #12343f;
+  font-size:13px;
+  color:#7fd7e8;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:bold;
+  letter-spacing:2px;
+  font-size:15px;
+}
+.brand-logo {
+  width:30px;
+  height:30px;
+  border-radius:6px;
+}
+.hero-logo {
+  display:block;
+  width:150px;
+  height:auto;
+  margin:18px auto 10px;
+  border-radius:14px;
+  box-shadow:0 0 34px rgba(60,200,255,0.35);
+}
+.hero-logo.busy {
+  animation:pulse 0.8s infinite alternate;
+}
+@keyframes pulse {
+  from { opacity:0.5; transform:scale(0.95); }
+  to { opacity:1; transform:scale(1); }
+}
+.buttons { padding:0 10px; }
 button {
-  margin:10px;
-  padding:12px 20px;
+  margin:5px;
+  padding:11px 18px;
   border-radius:20px;
-  border:1px solid cyan;
-  background:transparent;
-  color:cyan;
+  border:1px solid #2be0ff;
+  background:rgba(10,40,52,0.5);
+  color:#7fefff;
+  font-size:14px;
+}
+button:active { background:#0d3a44; }
+.cmd {
+  display:flex;
+  justify-content:center;
+  gap:6px;
+  margin:8px 14px 0;
+}
+.cmd input {
+  flex:1;
+  max-width:280px;
+  padding:11px 14px;
+  border-radius:20px;
+  border:1px solid #1c5c6e;
+  background:#08131c;
+  color:#dff7ff;
+  font-size:14px;
+  outline:none;
+}
+.cmd input:focus { border-color:#2be0ff; }
+.cmd button { margin:0; }
+#output {
+  margin:14px auto 0;
+  padding:12px 14px;
+  max-width:440px;
+  min-height:24px;
+  color:#ffffff;
+  background:#0a1420;
+  border:1px solid #12343f;
+  border-radius:10px;
+  text-align:left;
+  font-size:13px;
+  line-height:1.5;
+  white-space:pre-line;
+  word-break:break-word;
+}
+.small {
+  margin:6px 20px;
+  font-size:12px;
+  color:#7fd7e8;
+  word-break:break-word;
+}
+#updater {
+  cursor:pointer;
+  text-decoration:underline;
 }
 </style>
 </head>
 <body>
 
-<h2>AURA CORE</h2>
+<div id="boot">
+  <img src="aura_logo.png" class="boot-logo" alt="AuraOS logo"/>
+  <div class="boot-bar"><div id="boot-fill"></div></div>
+  <div id="boot-log" class="boot-log">Starting AuraOS...</div>
+  <div class="boot-hint">TAP TO SKIP</div>
+</div>
 
-<div class="core"></div>
+<div id="topbar">
+  <div class="brand">
+    <img src="aura_icon.png" class="brand-logo" alt=""/>
+    <span class="grad-text">AURA OS</span>
+  </div>
+  <span id="clock">--:--:--</span>
+</div>
 
-<button onclick="sendCommand('scan')">Scan</button>
-<button onclick="sendCommand('boost')">Boost</button>
-<button onclick="sendCommand('secure')">Secure</button>
+<img src="aura_logo.png" id="core" class="hero-logo" alt="AuraOS"/>
 
-<div id="output"></div>
+<div class="buttons">
+  <button onclick="runAction('scan')">Scan</button>
+  <button onclick="runAction('boost')">Boost</button>
+  <button onclick="runAction('secure')">Secure</button>
+</div>
+
+<div class="cmd">
+  <input id="cmd-input" type="text" placeholder="Command: hello, status, scan, boost, secure, update" autocomplete="off"/>
+  <button onclick="submitCommand()">Send</button>
+</div>
+
+<div id="output">Ready.</div>
+
+<div>
+  <button onclick="speakReply()">Speak</button>
+  <button onclick="startListening()">Listen</button>
+  <button onclick="stopVoice()">Stop</button>
+</div>
+
+<div id="voice" class="small">Voice: ...</div>
+<div id="bridge" class="small">Bridge: checking...</div>
+<div id="snapshot" class="small"></div>
+<div id="updater" class="small" onclick="checkUpdate()">Updater: checking...</div>
 
 <script>
+function setText(id, text){
+  var node = document.getElementById(id);
+  if (node) node.textContent = text;
+}
+
+function setBusy(on){
+  var core = document.getElementById("core");
+  if (!core) return;
+  if (on) core.classList.add("busy");
+  else core.classList.remove("busy");
+}
+
 function sendCommand(cmd){
   var reply = Android.sendCommand(cmd);
-  document.getElementById("output").textContent = reply;
+  setText("output", reply);
 }
+
+var actionTimer = null;
+
+function runAction(action){
+  if (!window.AuraNative || !AuraNative.runAction) {
+    setText("output", "Native bridge is not available.");
+    return;
+  }
+
+  setBusy(true);
+  if (actionTimer) clearTimeout(actionTimer);
+
+  try {
+    var result = JSON.parse(AuraNative.runAction(action));
+    var lines = [result.summary || ""];
+    (result.items || []).forEach(function(it){
+      var mark = it.state === "OK" ? "[OK]  " : "[!]   ";
+      lines.push(mark + it.name + ": " + it.detail);
+    });
+    setText("output", lines.join("\n"));
+  } catch (e) {
+    setText("output", "Action failed: " + e.message);
+  }
+
+  refreshSnapshot();
+  actionTimer = setTimeout(function(){ setBusy(false); }, 600);
+}
+
+function submitCommand(){
+  var input = document.getElementById("cmd-input");
+  var text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  handleText(text);
+}
+
+function setVoiceState(state){
+  setText("voice", "Voice: " + state);
+}
+
+function refreshVoiceStatus(){
+  if (!window.AuraNative) {
+    setVoiceState("not available.");
+    return;
+  }
+  setVoiceState(AuraNative.getVoiceStatus());
+}
+
+function speakReply(){
+  var text = document.getElementById("output").textContent;
+  if (!text) {
+    setText("voice", "Voice: nothing to speak yet.");
+    return;
+  }
+  if (!window.AuraNative) {
+    setVoiceState("not available.");
+    return;
+  }
+  if (AuraNative.speakText(text)) {
+    setVoiceState("speaking...");
+  } else {
+    refreshVoiceStatus();
+  }
+}
+
+function startListening(){
+  if (!window.AuraNative) {
+    setText("voice", "Voice: not available.");
+    return;
+  }
+  setVoiceState("starting...");
+  AuraNative.startVoiceRecognition();
+}
+
+function stopVoice(){
+  if (!window.AuraNative) return;
+  AuraNative.stopVoiceRecognition();
+  AuraNative.stopSpeech();
+  refreshVoiceStatus();
+}
+
+window.Astra = {
+  setState: function(state){
+    setVoiceState(state);
+  }
+};
+
+window.AuraVoice = {
+  onListeningStarted: function(){
+    setVoiceState("listening...");
+  },
+  onResult: function(text){
+    setVoiceState("heard \"" + text + "\"");
+    handleText(text);
+  },
+  onError: function(message){
+    setVoiceState(message);
+  }
+};
+
+window.AuraUpdate = {
+  onResult: function(r){
+    var line = "Updater: " + (r.detail || r.state || "no result");
+    if (r.updateAvailable && r.downloadPage) {
+      line += " " + r.downloadPage;
+    }
+    setText("updater", line);
+  }
+};
+
+function refreshSnapshot(){
+  if (!window.AuraNative) {
+    setText("snapshot", "");
+    return;
+  }
+
+  try {
+    var snap = JSON.parse(AuraNative.getSystemSnapshot());
+    var net = snap.network || {};
+    var parts = [];
+    if (snap.device) parts.push(snap.device + " (Android " + snap.androidVersion + ")");
+    if (typeof snap.batteryPercent === "number") {
+      parts.push("battery " + snap.batteryPercent + "%" + (snap.charging ? " charging" : ""));
+    }
+    if (typeof snap.memoryAvailableMb === "number" && typeof snap.memoryTotalMb === "number") {
+      parts.push("memory free " + snap.memoryAvailableMb + "/" + snap.memoryTotalMb + " MB");
+    }
+    if (typeof snap.storageFreeMb === "number") {
+      parts.push("storage free " + snap.storageFreeMb + " MB");
+    }
+    if (net.transport) parts.push("network " + net.transport);
+    setText("snapshot", parts.join(" | "));
+  } catch (e) {
+    setText("snapshot", "Snapshot: " + e.message);
+  }
+}
+
+function refreshStatus(){
+  refreshVoiceStatus();
+  refreshSnapshot();
+
+  if (!window.AuraNative) {
+    setText("bridge", "Bridge: not connected.");
+    setText("updater", "Updater: not available.");
+    return;
+  }
+
+  var caps = {};
+  try {
+    caps = JSON.parse(AuraNative.getCapabilities());
+  } catch (e) {
+    caps = {};
+  }
+
+  setText(
+    "bridge",
+    "Bridge: " + AuraNative.getBridgeStatus() +
+    " v" + (caps.bridgeVersion || "?") +
+    " | voice input: " + (caps.voiceInput ? "on" : "off") +
+    " | TTS: " + AuraNative.getVoiceStatus()
+  );
+
+  try {
+    var upd = JSON.parse(AuraNative.getUpdaterStatus());
+    setText(
+      "updater",
+      "Updater: version " + upd.versionName + " - " + (upd.detail || upd.state)
+    );
+  } catch (e) {
+    setText("updater", "Updater: " + e.message);
+  }
+}
+
+function checkUpdate(){
+  if (!window.AuraNative || !AuraNative.checkForUpdate) {
+    setText("updater", "Updater: not available.");
+    return;
+  }
+  setText("updater", "Updater: checking for a new release...");
+  AuraNative.checkForUpdate();
+}
+
+function handleText(text){
+  var lower = String(text).toLowerCase();
+  if (lower.indexOf("scan") >= 0) { runAction("scan"); return; }
+  if (lower.indexOf("boost") >= 0) { runAction("boost"); return; }
+  if (lower.indexOf("secure") >= 0 || lower.indexOf("security") >= 0) { runAction("secure"); return; }
+  if (lower.indexOf("update") >= 0) { checkUpdate(); return; }
+  sendCommand(text);
+}
+
+function tickClock(){
+  var d = new Date();
+  var h = ("0" + d.getHours()).slice(-2);
+  var m = ("0" + d.getMinutes()).slice(-2);
+  var s = ("0" + d.getSeconds()).slice(-2);
+  setText("clock", h + ":" + m + ":" + s);
+}
+
+/* ---------- boot sequence ---------- */
+var bootFinished = false;
+var bootSteps = [];
+
+function finishBoot(){
+  if (bootFinished) return;
+  bootFinished = true;
+  var boot = document.getElementById("boot");
+  boot.style.opacity = "0";
+  setTimeout(function(){ boot.style.display = "none"; }, 750);
+}
+
+function collectBootSteps(){
+  var steps = [];
+
+  if (!window.AuraNative) {
+    steps.push("Preview mode: native bridge is not connected");
+    return steps;
+  }
+
+  steps.push("Native bridge: " + AuraNative.getBridgeStatus());
+
+  if (Android && Android.sendCommand) {
+    steps.push("AuraBrain: online");
+  }
+
+  try {
+    var caps = JSON.parse(AuraNative.getCapabilities());
+    steps.push("Capabilities: v" + (caps.bridgeVersion || "?") + ", voice input " + (caps.voiceInput ? "on" : "off"));
+  } catch (e) {}
+
+  steps.push("Voice engine: " + AuraNative.getVoiceStatus());
+
+  try {
+    var snap = JSON.parse(AuraNative.getSystemSnapshot());
+    steps.push("Device: " + snap.device + " | Android " + snap.androidVersion);
+  } catch (e) {}
+
+  try {
+    var upd = JSON.parse(AuraNative.getUpdaterStatus());
+    steps.push("AuraOS version " + upd.versionName);
+  } catch (e) {}
+
+  return steps;
+}
+
+function runBoot(){
+  refreshStatus();
+  bootSteps = collectBootSteps();
+
+  var fill = document.getElementById("boot-fill");
+  var total = bootSteps.length + 1;
+  var i = 0;
+
+  function next(){
+    if (bootFinished) return;
+
+    if (i < bootSteps.length) {
+      setText("boot-log", bootSteps[i]);
+      i++;
+      fill.style.width = Math.round((i / total) * 100) + "%";
+      setTimeout(next, 340);
+    } else {
+      setText("boot-log", "System ready.");
+      fill.style.width = "100%";
+      setTimeout(finishBoot, 400);
+    }
+  }
+
+  next();
+}
+
+document.getElementById("boot").addEventListener("click", finishBoot);
+document.getElementById("cmd-input").addEventListener("keydown", function(e){
+  if (e.key === "Enter") submitCommand();
+});
+
+runBoot();
+tickClock();
+setInterval(tickClock, 1000);
+setInterval(refreshSnapshot, 10000);
 </script>
 
 </body>
