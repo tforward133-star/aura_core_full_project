@@ -3,7 +3,10 @@
 Date: 2026-12-28
 Repo: `tforward133-star/aura_core_full_project`
 App: `com.example.auracore` ("AuraOS"), an Android WebView app
-Last verified commit: `13a11dc` (GitHub Actions run 52228320767: success)
+Last verified commit: `3c71e39` (GitHub Actions run 52230156826: success)
+App version: 1.1 (versionCode 2), bridge version 1.3. Local debug build passed.
+The version 1.1 work is in sections 10 and 11.
+Demo page with a fake phone bridge for browsers: `demo/index.html`.
 
 This document is the master specification for AuraOS. It also records the
 honest status of each feature in this repository.
@@ -194,8 +197,47 @@ developer tools, virtualization manager, and desktop environment are all
    before any download or install code.
 6. Keep this status table current after every change.
 
+## 10. Version 1.1 addendum (built and mock-tested)
+
+These features were added to the Android app and passed the local Gradle build and
+the browser test with a mock bridge. They are not tested on a phone yet.
+
+| Pillar | Feature | Status | Source | Test result |
+| --- | --- | --- | --- | --- |
+| Astra | Persistent memory saved on the device and restored on start | Built | `AuraStore.kt`, `AuraBrain.kt` `seed`/`history`, `WebViewScreen.kt` `WebAppInterface`, bridge `loadMemoryList`/`saveMemoryList` | Mock page without errors; phone test needed |
+| Astra | Encrypted storage AES-256-GCM with Android Keystore | Built | `AuraStore.kt` | Build passed; phone test needed |
+| Astra | Groq and OpenAI provider calls over HTTPS | Built | bridge `askAI`, `getAISettings`, `saveAISettings`, `clearAIKey`; page AI panel | Mock AI reply shown; real provider needs a key and phone test |
+| Astra | Animated face: eyes, mouth, blink, talk, listening, thinking | Built | `index.html` `.face`, `setFaceState` | Browser: face got `speaking` class on Speak, cleared after; screenshot viewed |
+| Genesis | CPU telemetry: cores, usage percent, load average, uptime | Built | bridge `cpuSample`, `cpuUsagePercent`, `loadAvg1`, `getSystemSnapshot` | Mock snapshot shows CPU 12%; phone test needed |
+| Genesis | System settings shortcuts: Wi-Fi, Bluetooth, display, sound, privacy, apps, battery, storage, location, app info | Built | bridge `openSetting`; page chips | Mock: Wi-Fi chip opened settings code path |
+| Genesis | Notifications with channel and runtime permission | Built | bridge `sendNotification`, `postNotification`, `onRequestPermissionsResult` | Mock: Notification sent; phone prompt needs test |
+| Genesis | App list and launch | Built | bridge `getInstalledApps`, `openApp`; page Apps panel | Mock: list shown, open returned OK |
+| Genesis | File picker shows name, type and size | Built | bridge `pickFile`, `onActivityResult` | Mock result shown; phone chooser needs test |
+| Genesis | Wi-Fi and Bluetooth capability checks | Built | bridge `getSystemSnapshot`, `getConnectStatus` | Mock values shown |
+| Security | Security Center panel: checks, permissions, encrypted storage, event log | Built | bridge `getSecurityCenter`, `logEvent`, `clearSecurityLog`; page Security Center | Mock panel showed checks, permissions, storage, log |
+| Security | Security event log, last 30 events, stored encrypted | Built | bridge `logEvent`, `loadLog` | Mock log shown |
+| Update | APK signer SHA-256 fingerprint; APK asset digest read from release | Built | bridge `signerSha256`, `checkForUpdate` | Build passed; real release test needed |
+| AuraConnect | Local backup export and import of memory and AI settings (no key) | Built | bridge `exportBackup`, `importBackup`, `onActivityResult`; page Connect panel | Mock export/import results shown; phone chooser needs test |
+| AuraConnect | Wi-Fi Direct and Bluetooth capability check | Built | bridge `getConnectStatus` | Mock status shown |
+| AuraConnect | Device discovery, secure pairing, AuraClone transfer engine, sync | Not built | - | - |
+
+## 11. Still not possible inside this Android app
+
+These parts of the vision need work outside this Android app, or need a real
+release setup. They are not built, and the app does not claim them.
+
+| Feature | Why it is not in this app |
+| --- | --- |
+| Independent native ARM64 OS, kernel, initramfs, desktop, Mona support | Separate operating system project. This repo is an Android app. |
+| App sandboxing, process isolation, verified boot, network permission controls | Controlled by Android at system level. The app uses Android defaults. |
+| Ed25519 manifest verification, APK download, PackageInstaller install, interrupted update recovery | Not built yet. The app only reads release info and the asset digest. |
+| Production release signing | Needs your private keystore. This build uses the debug key. |
+| Local Node.js server and localhost hosting | The page runs from app assets in the WebView. A loopback server is not built. |
+| Wi-Fi Direct discovery, pairing and device-to-device transfer | Not built yet. Only the capability check and local backup exist. |
+
 ## Changes to this document
 
 | Date | Change |
 | --- | --- |
 | 2026-12-28 | First master spec and status matrix. Added the Pillars screen to the app. |
+| 2026-12-28 | Version 1.1 addendum: encrypted memory, AI providers, animated face, CPU telemetry, settings shortcuts, notifications, app list, file picker, Security Center, signer fingerprint, local backup/restore. |

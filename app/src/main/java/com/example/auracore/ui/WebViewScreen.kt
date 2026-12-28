@@ -10,9 +10,22 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.auracore.AuraBrain
 import com.example.auracore.AuraNativeBridge
 
-private class WebAppInterface(private val brain: AuraBrain) {
+private class WebAppInterface(
+    private val brain: AuraBrain,
+    private val nativeBridge: AuraNativeBridge
+) {
     @JavascriptInterface
-    fun sendCommand(command: String): String = brain.think(command)
+    fun sendCommand(command: String): String {
+        val reply = brain.think(command)
+        nativeBridge.saveMemoryList(brain.history())
+        return reply
+    }
+
+    @JavascriptInterface
+    fun reloadMemory(): Boolean {
+        brain.seed(nativeBridge.loadMemoryList())
+        return true
+    }
 }
 
 @Composable
@@ -44,7 +57,7 @@ fun WebViewScreen(brain: AuraBrain, nativeBridge: AuraNativeBridge) {
                 settings.setSupportZoom(false)
                 settings.builtInZoomControls = false
 
-                addJavascriptInterface(WebAppInterface(brain), "Android")
+                addJavascriptInterface(WebAppInterface(brain, nativeBridge), "Android")
                 addJavascriptInterface(nativeBridge, "AuraNative")
                 nativeBridge.attachWebView(this)
                 loadUrl("file:///android_asset/index.html")

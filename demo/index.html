@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body {
+  margin:0;
+  background:#03050a;
+  color:#9fe8ff;
+  font-family:sans-serif;
+  text-align:center;
+  padding-bottom:24px;
+}
+
+/* ---------- boot screen ---------- */
+#boot {
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:#000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  transition:opacity 0.7s ease;
+  cursor:pointer;
+}
+.boot-logo {
+  width:220px;
+  max-width:60vw;
+  height:auto;
+  filter:drop-shadow(0 0 24px rgba(60,200,255,0.45));
+  animation:bootGlow 1.8s ease-in-out infinite alternate;
+}
+@keyframes bootGlow {
+  from { filter:drop-shadow(0 0 12px rgba(60,200,255,0.3)); }
+  to { filter:drop-shadow(0 0 36px rgba(90,220,255,0.7)); }
+}
+.boot-bar {
+  width:220px;
+  height:4px;
+  margin-top:26px;
+  background:#0d1a24;
+  border-radius:2px;
+  overflow:hidden;
+}
+#boot-fill {
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg, #32ff96, #28e6ff, #3c82ff, #ff46aa, #ff374b);
+  transition:width 0.35s ease;
+}
+.boot-log {
+  margin-top:14px;
+  min-height:18px;
+  font-size:11px;
+  color:#7fd7e8;
+  max-width:80vw;
+}
+.boot-hint {
+  position:absolute;
+  bottom:24px;
+  font-size:10px;
+  color:#3a5a68;
+  letter-spacing:1px;
+}
+
+.grad-text {
+  background:linear-gradient(90deg, #32ff96, #28e6ff, #3c82ff, #ff46aa, #ff374b);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+/* ---------- dashboard ---------- */
+#topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 16px;
+  border-bottom:1px solid #12343f;
+  font-size:13px;
+  color:#7fd7e8;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:bold;
+  letter-spacing:2px;
+  font-size:15px;
+}
+.brand-logo {
+  width:30px;
+  height:30px;
+  border-radius:6px;
+}
+.hero-logo {
+  display:block;
+  width:150px;
+  height:auto;
+  margin:18px auto 10px;
+  border-radius:14px;
+  box-shadow:0 0 34px rgba(60,200,255,0.35);
+}
+.hero-logo.busy {
+  animation:pulse 0.8s infinite alternate;
+}
+@keyframes pulse {
+  from { opacity:0.5; transform:scale(0.95); }
+  to { opacity:1; transform:scale(1); }
+}
+.buttons { padding:0 10px; }
+button {
+  margin:5px;
+  padding:11px 18px;
+  border-radius:20px;
+  border:1px solid #2be0ff;
+  background:rgba(10,40,52,0.5);
+  color:#7fefff;
+  font-size:14px;
+}
+button:active { background:#0d3a44; }
+.cmd {
+  display:flex;
+  justify-content:center;
+  gap:6px;
+  margin:8px 14px 0;
+}
+.cmd input {
+  flex:1;
+  max-width:280px;
+  padding:11px 14px;
+  border-radius:20px;
+  border:1px solid #1c5c6e;
+  background:#08131c;
+  color:#dff7ff;
+  font-size:14px;
+  outline:none;
+}
+.cmd input:focus { border-color:#2be0ff; }
+.cmd button { margin:0; }
+#output {
+  margin:14px auto 0;
+  padding:12px 14px;
+  max-width:440px;
+  min-height:24px;
+  color:#ffffff;
+  background:#0a1420;
+  border:1px solid #12343f;
+  border-radius:10px;
+  text-align:left;
+  font-size:13px;
+  line-height:1.5;
+  white-space:pre-line;
+  word-break:break-word;
+}
+.small {
+  margin:6px 20px;
+  font-size:12px;
+  color:#7fd7e8;
+  word-break:break-word;
+}
+#updater {
+  cursor:pointer;
+  text-decoration:underline;
+}
+.panel {
+  position:fixed;
+  inset:0;
+  z-index:40;
+  background:rgba(2,6,12,0.97);
+  overflow-y:auto;
+  padding:14px 14px 30px;
+  text-align:left;
+  display:none;
+}
+.panel.open { display:block; }
+.panel-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  max-width:460px;
+  margin:0 auto 10px;
+}
+.panel-title { font-size:18px; font-weight:bold; letter-spacing:3px; }
+.panel-head button { margin:0; padding:8px 14px; font-size:13px; }
+.pillar {
+  max-width:460px;
+  margin:0 auto 10px;
+  padding:12px 14px;
+  background:#08131c;
+  border:1px solid #12343f;
+  border-radius:10px;
+}
+.pillar-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
+}
+.pillar-name { font-size:15px; font-weight:bold; color:#e8fbff; }
+.pillar-role { font-size:11px; color:#7fd7e8; margin-top:2px; }
+.badge {
+  font-size:10px;
+  letter-spacing:1px;
+  padding:3px 8px;
+  border-radius:10px;
+  white-space:nowrap;
+}
+.badge.built { color:#04160d; background:#35f0a2; }
+.badge.partial { color:#1a1200; background:#ffc857; }
+.badge.planned { color:#dff7ff; background:#1c4a5a; }
+.badge.none { color:#ffd7dd; background:#5a2430; }
+.pillar ul { margin:8px 0 0; padding-left:0; list-style:none; }
+.pillar li { font-size:12px; color:#b9e6f2; margin:4px 0; line-height:1.4; }
+.pillar li b { color:#ffffff; }
+.pillar-note {
+  max-width:460px;
+  margin:4px auto 0;
+  font-size:11px;
+  color:#7fd7e8;
+  line-height:1.5;
+}
+
+/* ---------- Astra face ---------- */
+.face {
+  position:relative;
+  width:132px;
+  height:84px;
+  margin:2px auto 2px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:30px;
+}
+.eye {
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #eafcff, #33e6ff 55%, #1a5cff);
+  box-shadow:0 0 16px rgba(60,220,255,0.7);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  animation:blink 4.4s infinite;
+}
+.pupil {
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#03121c;
+}
+.face .mouth {
+  position:absolute;
+  bottom:8px;
+  left:50%;
+  transform:translateX(-50%);
+  width:34px;
+  height:5px;
+  border-radius:4px;
+  background:linear-gradient(90deg, #28e6ff, #ff46aa);
+  box-shadow:0 0 10px rgba(255,70,170,0.5);
+}
+.face.speaking .mouth { animation:talk 0.22s infinite alternate; width:40px; }
+.face.listening .pupil { background:#ff46aa; }
+.face.listening .eye { box-shadow:0 0 20px rgba(255,70,170,0.8); }
+.face.thinking .eye { animation:blink 0.9s infinite; }
+@keyframes blink {
+  0%, 92%, 100% { transform:scaleY(1); }
+  95% { transform:scaleY(0.1); }
+}
+@keyframes talk {
+  from { height:4px; }
+  to { height:18px; }
+}
+.chips {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin:4px 12px 0;
+}
+.chip {
+  padding:6px 12px;
+  font-size:11px;
+  margin:3px;
+  border-color:#1c5c6e;
+}
+.field { margin:8px 0; }
+.field label {
+  display:block;
+  font-size:11px;
+  color:#7fd7e8;
+  margin-bottom:4px;
+}
+.field input, .field select {
+  width:100%;
+  padding:9px 12px;
+  border-radius:10px;
+  border:1px solid #1c5c6e;
+  background:#04101a;
+  color:#dff7ff;
+  font-size:13px;
+  outline:none;
+}
+</style>
+</head>
+<body><script>
+/* Demo bridge: fakes the Android phone so the page works in a browser. */
+window.AuraNative = {
+  _state: { provider:"groq", model:"", key:false, memory:["hello","status","scan"] },
+  runAction: function(a){
+    if (a === "scan") return JSON.stringify({action:"scan", ok:true, summary:"Scan complete. All checks passed.", items:[{name:"Battery",state:"OK",detail:"80%"},{name:"Memory",state:"OK",detail:"3000 MB free of 8000 MB"},{name:"Storage",state:"OK",detail:"20000 MB free"},{name:"Network",state:"OK",detail:"WIFI"},{name:"Microphone",state:"OK",detail:"Permission granted"},{name:"Voice output",state:"OK",detail:"READY"}]});
+    if (a === "boost") return JSON.stringify({action:"boost", ok:true, summary:"Boost applied. App cache cleared and unused memory released where the system allows.", items:[{name:"App cache",state:"OK",detail:"Cleared"},{name:"Memory",state:"OK",detail:"3120 MB free now, was 3000 MB"}]});
+    if (a === "secure") return JSON.stringify({action:"secure", ok:false, summary:"Security check found 1 issue(s).", items:[{name:"Screen lock",state:"OK",detail:"Screen lock is set"},{name:"USB debugging",state:"WARN",detail:"USB debugging is on"},{name:"Unknown app installs",state:"OK",detail:"Not allowed"},{name:"WebView hardening",state:"OK",detail:"File access and popups are off"},{name:"Network",state:"OK",detail:"WIFI"}]});
+    return JSON.stringify({action:a, ok:false, summary:"Unknown action", items:[]});
+  },
+  getCapabilities: function(){ return JSON.stringify({bridgeVersion:"1.3", voiceInput:true, aiProviders:["groq","openai"], persistentMemory:true, encryptedStorage:true, securityCenter:true, notifications:true, settingsShortcuts:true, appManagement:true, fileManager:true, backupRestore:true, cpuTelemetry:true}); },
+  getVoiceStatus: function(){ return "READY"; },
+  getBridgeStatus: function(){ return "AURA_NATIVE_BRIDGE_ONLINE"; },
+  getSystemSnapshot: function(){ return JSON.stringify({device:"Demo Phone", androidVersion:"14", sdk:34, batteryPercent:80, charging:false, memoryTotalMb:8000, memoryAvailableMb:3000, storageFreeMb:20000, cpuCores:8, cpuUsagePercent:12, network:{connected:true,transport:"WIFI"}, wifiEnabled:true, bluetoothSupported:true, wifiDirectSupported:true}); },
+  getUpdaterStatus: function(){ return JSON.stringify({versionName:"1.1", detail:"Tap Check update to look for a new release.", state:"IDLE", signerSha256:"AA:BB:CC"}); },
+  checkForUpdate: function(){ setTimeout(function(){ window.AuraUpdate.onResult({state:"OK", detail:"You have the latest version (1.1).", updateAvailable:false, currentVersion:"1.1"}); }, 300); },
+  speakText: function(m){ setTimeout(function(){ window.Astra.setState("speaking"); }, 60); setTimeout(function(){ window.Astra.setState("ready"); }, 1800); return true; },
+  stopSpeech: function(){ window.Astra.setState("ready"); },
+  startVoiceRecognition: function(){ setTimeout(function(){ window.AuraVoice.onListeningStarted(); }, 80); setTimeout(function(){ window.AuraVoice.onResult("scan my phone"); }, 1200); },
+  stopVoiceRecognition: function(){ window.AuraVoice.onError("Listening stopped."); },
+  loadMemory: function(){ return JSON.stringify(this._state.memory); },
+  saveMemory: function(j){ return JSON.stringify({ok:true, detail:"Saved."}); },
+  getAISettings: function(){ return JSON.stringify({provider:this._state.provider, model:this._state.model, hasKey:this._state.key}); },
+  saveAISettings: function(p,k,m){ this._state.provider=p; this._state.model=m; if(k) this._state.key=true; return JSON.stringify({ok:true, hasKey:this._state.key, provider:p, detail:"Saved. Provider: "+p+(k?". Key stored encrypted (demo).":".")}); },
+  clearAIKey: function(){ this._state.key=false; return JSON.stringify({ok:true, hasKey:false, detail:"AI key removed."}); },
+  askAI: function(t){ setTimeout(function(){ window.Astra.onReply({ok:true, text:"Demo Astra reply: you said \"" + t + "\". On the phone this answer comes from Groq or OpenAI."}); }, 600); },
+  getSecurityCenter: function(){ return JSON.stringify({checks:[{name:"Screen lock", state:"OK", detail:"Screen lock is set"},{name:"USB debugging",state:"WARN",detail:"USB debugging is on"},{name:"WebView hardening",state:"OK",detail:"File access and popups are off"}], permissions:[{name:"Microphone",granted:true},{name:"Notifications",granted:false},{name:"Internet",granted:true}], storage:{encrypted:true, method:"AES-256-GCM with Android Keystore", entries:4}, log:[{time:Date.now()-60000, type:"action_scan", ok:true, detail:"Scan complete. All checks passed."},{time:Date.now()-30000, type:"update_check", ok:true, detail:"You have the latest version (1.1)."},{time:Date.now(), type:"action_secure", ok:false, detail:"Security check found 1 issue(s)."}]}); },
+  clearSecurityLog: function(){ },
+  getInstalledApps: function(){ return JSON.stringify([{label:"AuraOS", package:"com.example.auracore"},{label:"Camera", package:"com.android.camera"},{label:"Clock", package:"com.android.deskclock"},{label:"Files", package:"com.android.documentsui"},{label:"Messages", package:"com.android.messaging"},{label:"Settings", package:"com.android.settings"}]); },
+  openApp: function(p){ return JSON.stringify({ok:true, detail:"Demo: would open app " + p}); },
+  getConnectStatus: function(){ return JSON.stringify({device:"Demo Phone", wifiDirectSupported:true, bluetoothEnabled:true, backupExport:true, backupImport:true, filePicker:true, transferEngine:false, detail:"Local backup and restore work. Device-to-device discovery, pairing and transfer are not built."}); },
+  exportBackup: function(){ setTimeout(function(){ window.AuraConnect.onResult({action:"exportBackup", ok:true, detail:"Demo: backup exported with 3 Astra memory items."}); }, 300); },
+  importBackup: function(){ setTimeout(function(){ window.AuraConnect.onResult({action:"importBackup", ok:true, detail:"Demo: backup imported: 3 Astra memory items."}); }, 300); },
+  pickFile: function(){ setTimeout(function(){ window.AuraConnect.onResult({action:"pickFile", ok:true, detail:"Demo file: notes.txt | type: text/plain | 120 bytes"}); }, 300); },
+  openSetting: function(n){ return JSON.stringify({ok:true, detail:"Demo: would open system settings: " + n}); },
+  sendNotification: function(t,b){ setTimeout(function(){ window.AuraNotice.onResult({ok:true, detail:"Demo: notification sent."}); }, 300); }
+};
+window.Android = { sendCommand: function(c){ return "AuraBrain (demo) reply for " + c; }, reloadMemory: function(){ return true; } };
+</script>
+
+<div id="boot">
+  <img src="aura_logo.png" class="boot-logo" alt="AuraOS logo"/>
+  <div class="boot-bar"><div id="boot-fill"></div></div>
+  <div id="boot-log" class="boot-log">Starting AuraOS...</div>
+  <div class="boot-hint">TAP TO SKIP</div>
+</div>
+
+<div id="topbar">
+  <div class="brand">
+    <img src="aura_icon.png" class="brand-logo" alt=""/>
+    <span class="grad-text">AURA OS</span>
+  </div>
+  <span id="clock">--:--:--</span>
+</div>
+
+<img src="aura_logo.png" id="core" class="hero-logo" alt="AuraOS"/>
+
+<div id="face" class="face" aria-hidden="true">
+  <div class="eye"><div class="pupil"></div></div>
+  <div class="eye"><div class="pupil"></div></div>
+  <div class="mouth"></div>
+</div>
+
+<div class="buttons">
+  <button onclick="runAction('scan')">Scan</button>
+  <button onclick="runAction('boost')">Boost</button>
+  <button onclick="runAction('secure')">Secure</button>
+  <button onclick="showPillars(true)">Pillars</button>
+</div>
+
+<div class="buttons">
+  <button onclick="openAI()">AI</button>
+  <button onclick="openSecurityCenter()">Security Center</button>
+  <button onclick="openApps()">Apps</button>
+  <button onclick="openConnect()">Connect</button>
+</div>
+
+<div class="chips">
+  <button class="chip" onclick="openSetting('wifi')">Wi-Fi</button>
+  <button class="chip" onclick="openSetting('bluetooth')">Bluetooth</button>
+  <button class="chip" onclick="openSetting('display')">Display</button>
+  <button class="chip" onclick="openSetting('sound')">Sound</button>
+  <button class="chip" onclick="openSetting('privacy')">Privacy</button>
+  <button class="chip" onclick="openSetting('battery')">Battery</button>
+  <button class="chip" onclick="openSetting('appinfo')">App info</button>
+  <button class="chip" onclick="testNotification()">Notify</button>
+</div>
+
+<div class="cmd">
+  <input id="cmd-input" type="text" placeholder="Command: hello, status, scan, boost, secure, update" autocomplete="off"/>
+  <button onclick="submitCommand()">Send</button>
+</div>
+
+<div id="output">Ready.</div>
+
+<div>
+  <button onclick="speakReply()">Speak</button>
+  <button onclick="startListening()">Listen</button>
+  <button onclick="stopVoice()">Stop</button>
+</div>
+
+<div id="voice" class="small">Voice: ...</div>
+<div id="bridge" class="small">Bridge: checking...</div>
+<div id="snapshot" class="small"></div>
+<div id="updater" class="small" onclick="checkUpdate()">Updater: checking...</div>
+
+<div id="pillars" class="panel">
+  <div class="panel-head">
+    <span class="panel-title grad-text">AURAOS PILLARS</span>
+    <button onclick="showPillars(false)">Close</button>
+  </div>
+  <div id="pillars-list"></div>
+  <div class="pillar-note">This app is the Android foundation. The full AuraOS vision is not finished. "Built" means the code is in this app and passed the browser mock test. Phone tests are still needed.</div>
+</div>
+
+<div id="panel-ai" class="panel">
+  <div class="panel-head">
+    <span class="panel-title grad-text">ASTRA AI</span>
+    <button onclick="closePanel('panel-ai')">Close</button>
+  </div>
+  <div class="pillar">
+    <div class="field"><label for="ai-provider">Provider</label>
+      <select id="ai-provider">
+        <option value="groq">Groq</option>
+        <option value="openai">OpenAI</option>
+      </select>
+    </div>
+    <div class="field"><label for="ai-model">Model (empty = provider default)</label>
+      <input id="ai-model" type="text" placeholder="llama-3.1-8b-instant" autocomplete="off"/>
+    </div>
+    <div class="field"><label for="ai-key">API key</label>
+      <input id="ai-key" type="password" placeholder="Leave empty to keep the saved key" autocomplete="off"/>
+    </div>
+    <div id="ai-status" class="pillar-note">...</div>
+    <div class="buttons" style="padding:0;text-align:left;margin-top:8px;">
+      <button onclick="saveAI()">Save</button>
+      <button onclick="clearAIKey()">Remove key</button>
+    </div>
+    <div class="pillar-note" style="margin-top:8px;">The key is stored encrypted with Android Keystore. The page never reads the key back. Without a key, Astra uses the built-in AuraBrain replies.</div>
+  </div>
+</div>
+
+<div id="panel-security" class="panel">
+  <div class="panel-head">
+    <span class="panel-title grad-text">SECURITY CENTER</span>
+    <button onclick="closePanel('panel-security')">Close</button>
+  </div>
+  <div id="sec-body" class="pillar">Loading...</div>
+  <div class="buttons" style="text-align:center;">
+    <button onclick="runAction('secure');openSecurityCenter();">Run check</button>
+    <button onclick="clearSecurityLog()">Clear log</button>
+  </div>
+</div>
+
+<div id="panel-apps" class="panel">
+  <div class="panel-head">
+    <span class="panel-title grad-text">APPS</span>
+    <button onclick="closePanel('panel-apps')">Close</button>
+  </div>
+  <div class="pillar">
+    <div class="field"><input id="apps-search" type="text" placeholder="Search apps" oninput="filterApps()" autocomplete="off"/></div>
+    <div id="apps-list"></div>
+  </div>
+</div>
+
+<div id="panel-connect" class="panel">
+  <div class="panel-head">
+    <span class="panel-title grad-text">AURACONNECT</span>
+    <button onclick="closePanel('panel-connect')">Close</button>
+  </div>
+  <div id="connect-status" class="pillar" style="white-space:pre-line;font-size:12px;color:#b9e6f2;">Loading...</div>
+  <div class="buttons" style="text-align:center;">
+    <button onclick="exportBackup()">Export backup</button>
+    <button onclick="importBackup()">Import backup</button>
+    <button onclick="pickFile()">Pick file</button>
+  </div>
+  <div id="connect-result" class="pillar-note" style="text-align:center;"></div>
+  <div class="pillar-note">Backups hold Astra memory and AI settings. They do not hold the API key. Device-to-device discovery, pairing and transfer are not built.</div>
+</div>
+
+<script>
+function setText(id, text){
+  var node = document.getElementById(id);
+  if (node) node.textContent = text;
+}
+
+function setBusy(on){
+  var core = document.getElementById("core");
+  if (!core) return;
+  if (on) core.classList.add("busy");
+  else core.classList.remove("busy");
+}
+
+function sendCommand(cmd){
+  var reply = Android.sendCommand(cmd);
+  setText("output", reply);
+}
+
+var actionTimer = null;
+
+function runAction(action){
+  if (!window.AuraNative || !AuraNative.runAction) {
+    setText("output", "Native bridge is not available.");
+    return;
+  }
+
+  setBusy(true);
+  if (actionTimer) clearTimeout(actionTimer);
+
+  try {
+    var result = JSON.parse(AuraNative.runAction(action));
+    var lines = [result.summary || ""];
+    (result.items || []).forEach(function(it){
+      var mark = it.state === "OK" ? "[OK]  " : "[!]   ";
+      lines.push(mark + it.name + ": " + it.detail);
+    });
+    setText("output", lines.join("\n"));
+  } catch (e) {
+    setText("output", "Action failed: " + e.message);
+  }
+
+  refreshSnapshot();
+  actionTimer = setTimeout(function(){ setBusy(false); }, 600);
+}
+
+function submitCommand(){
+  var input = document.getElementById("cmd-input");
+  var text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  handleText(text);
+}
+
+function setFaceState(state){
+  var face = document.getElementById("face");
+  if (!face) return;
+  face.classList.remove("speaking", "listening", "thinking");
+  var s = String(state || "").toLowerCase();
+  if (s.indexOf("speaking") >= 0) face.classList.add("speaking");
+  else if (s.indexOf("listening") >= 0 || s.indexOf("starting") >= 0) face.classList.add("listening");
+  else if (s.indexOf("thinking") >= 0) face.classList.add("thinking");
+}
+
+function setVoiceState(state){
+  setText("voice", "Voice: " + state);
+  setFaceState(state);
+}
+
+function refreshVoiceStatus(){
+  if (!window.AuraNative) {
+    setVoiceState("not available.");
+    return;
+  }
+  setVoiceState(AuraNative.getVoiceStatus());
+}
+
+function speakReply(){
+  var text = document.getElementById("output").textContent;
+  if (!text) {
+    setText("voice", "Voice: nothing to speak yet.");
+    return;
+  }
+  if (!window.AuraNative) {
+    setVoiceState("not available.");
+    return;
+  }
+  if (AuraNative.speakText(text)) {
+    setVoiceState("speaking...");
+  } else {
+    refreshVoiceStatus();
+  }
+}
+
+function startListening(){
+  if (!window.AuraNative) {
+    setText("voice", "Voice: not available.");
+    return;
+  }
+  setVoiceState("starting...");
+  AuraNative.startVoiceRecognition();
+}
+
+function stopVoice(){
+  if (!window.AuraNative) return;
+  AuraNative.stopVoiceRecognition();
+  AuraNative.stopSpeech();
+  refreshVoiceStatus();
+}
+
+window.Astra = {
+  setState: function(state){
+    setVoiceState(state);
+  },
+  onReply: function(r){
+    setFaceState("ready");
+    if (r && r.ok) {
+      setText("output", r.text || "");
+    } else {
+      setText("output", (r && r.detail) ? r.detail : "Astra could not get an AI reply.");
+    }
+  }
+};
+
+window.AuraVoice = {
+  onListeningStarted: function(){
+    setVoiceState("listening...");
+  },
+  onResult: function(text){
+    setVoiceState("heard \"" + text + "\"");
+    handleText(text);
+  },
+  onError: function(message){
+    setVoiceState(message);
+  }
+};
+
+window.AuraUpdate = {
+  onResult: function(r){
+    var line = "Updater: " + (r.detail || r.state || "no result");
+    if (r.updateAvailable && r.downloadPage) {
+      line += " " + r.downloadPage;
+    }
+    setText("updater", line);
+  }
+};
+
+function refreshSnapshot(){
+  if (!window.AuraNative) {
+    setText("snapshot", "");
+    return;
+  }
+
+  try {
+    var snap = JSON.parse(AuraNative.getSystemSnapshot());
+    var net = snap.network || {};
+    var parts = [];
+    if (snap.device) parts.push(snap.device + " (Android " + snap.androidVersion + ")");
+    if (typeof snap.batteryPercent === "number") {
+      parts.push("battery " + snap.batteryPercent + "%" + (snap.charging ? " charging" : ""));
+    }
+    if (typeof snap.memoryAvailableMb === "number" && typeof snap.memoryTotalMb === "number") {
+      parts.push("memory free " + snap.memoryAvailableMb + "/" + snap.memoryTotalMb + " MB");
+    }
+    if (typeof snap.storageFreeMb === "number") {
+      parts.push("storage free " + snap.storageFreeMb + " MB");
+    }
+    if (typeof snap.cpuUsagePercent === "number" && snap.cpuUsagePercent >= 0) {
+      parts.push("CPU " + snap.cpuUsagePercent + "%");
+    } else if (typeof snap.cpuCores === "number") {
+      parts.push("CPU " + snap.cpuCores + " cores");
+    }
+    if (net.transport) parts.push("network " + net.transport);
+    setText("snapshot", parts.join(" | "));
+  } catch (e) {
+    setText("snapshot", "Snapshot: " + e.message);
+  }
+}
+
+function refreshStatus(){
+  refreshVoiceStatus();
+  refreshSnapshot();
+
+  if (!window.AuraNative) {
+    setText("bridge", "Bridge: not connected.");
+    setText("updater", "Updater: not available.");
+    return;
+  }
+
+  var caps = {};
+  try {
+    caps = JSON.parse(AuraNative.getCapabilities());
+  } catch (e) {
+    caps = {};
+  }
+
+  loadAISettings();
+
+  setText(
+    "bridge",
+    "Bridge: " + AuraNative.getBridgeStatus() +
+    " v" + (caps.bridgeVersion || "?") +
+    " | voice input: " + (caps.voiceInput ? "on" : "off") +
+    " | TTS: " + AuraNative.getVoiceStatus() +
+    " | AI: " + (aiState.hasKey ? aiState.provider : "off")
+  );
+
+  try {
+    var upd = JSON.parse(AuraNative.getUpdaterStatus());
+    setText(
+      "updater",
+      "Updater: version " + upd.versionName + " - " + (upd.detail || upd.state)
+    );
+  } catch (e) {
+    setText("updater", "Updater: " + e.message);
+  }
+}
+
+function checkUpdate(){
+  if (!window.AuraNative || !AuraNative.checkForUpdate) {
+    setText("updater", "Updater: not available.");
+    return;
+  }
+  setText("updater", "Updater: checking for a new release...");
+  AuraNative.checkForUpdate();
+}
+
+function handleText(text){
+  var lower = String(text).toLowerCase();
+  if (lower.indexOf("scan") >= 0) { runAction("scan"); return; }
+  if (lower.indexOf("boost") >= 0) { runAction("boost"); return; }
+  if (lower.indexOf("secure") >= 0 || lower.indexOf("security") >= 0) { runAction("secure"); return; }
+  if (lower.indexOf("update") >= 0) { checkUpdate(); return; }
+
+  loadAISettings();
+  if (aiState.hasKey && window.AuraNative && AuraNative.askAI) {
+    setText("output", "Astra is thinking...");
+    setFaceState("thinking");
+    try {
+      AuraNative.askAI(text);
+    } catch (e) {
+      setText("output", "AI request failed: " + e.message);
+      setFaceState("ready");
+    }
+    return;
+  }
+  sendCommand(text);
+}
+
+function tickClock(){
+  var d = new Date();
+  var h = ("0" + d.getHours()).slice(-2);
+  var m = ("0" + d.getMinutes()).slice(-2);
+  var s = ("0" + d.getSeconds()).slice(-2);
+  setText("clock", h + ":" + m + ":" + s);
+}
+
+var PILLARS = [
+  {
+    name: "Astra",
+    role: "Personal AI",
+    status: "Partial",
+    items: [
+      ["Built", "Text commands, AuraBrain replies and saved memory"],
+      ["Built", "Voice input (Android speech recognition)"],
+      ["Built", "Spoken replies (Android text-to-speech)"],
+      ["Built", "Animated face: eyes, mouth, blinking and talking"],
+      ["Built", "Groq and OpenAI providers with encrypted key storage"],
+      ["Planned", "System-wide AI, permission-gated device control, autonomous tasks"]
+    ]
+  },
+  {
+    name: "Genesis",
+    role: "App and experience foundation",
+    status: "Built",
+    items: [
+      ["Built", "Android app shell with WebView interface"],
+      ["Built", "Dark neon design, logo and boot screen"],
+      ["Built", "Dashboard, clock, live device status, command box"],
+      ["Built", "Device info: battery, memory, storage, network, CPU"],
+      ["Built", "Security Center, AI settings, Apps and Connect panels"],
+      ["Built", "System settings shortcuts and notifications"],
+      ["Built", "File picker for native file access"],
+      ["Planned", "Localhost server, full file manager, Wi-Fi Direct discovery"]
+    ]
+  },
+  {
+    name: "Independent",
+    role: "Native ARM64 operating system",
+    status: "Not built",
+    items: [
+      ["Not built", "This app runs on Android. It is not a replacement OS."],
+      ["Planned", "Kernel, initramfs, drivers, native desktop, Motorola Mona support"]
+    ]
+  },
+  {
+    name: "Aura Security",
+    role: "Privacy, permissions and isolation",
+    status: "Partial",
+    items: [
+      ["Built", "WebView file, content and popup restrictions"],
+      ["Built", "Runtime microphone and notification permissions"],
+      ["Built", "Device security checks and Security Center panel"],
+      ["Built", "AES-256-GCM encrypted store with Android Keystore"],
+      ["Built", "Security event log (last 30 events)"],
+      ["Planned", "App sandboxing, process isolation, verified boot, network controls"]
+    ]
+  },
+  {
+    name: "Aura Update",
+    role: "Verified software distribution",
+    status: "Partial",
+    items: [
+      ["Built", "Version display and GitHub release check"],
+      ["Built", "APK signer SHA-256 fingerprint shown; APK asset digest read"],
+      ["Planned", "Signed manifest, Ed25519, download, install and full APK verification"]
+    ]
+  },
+  {
+    name: "AuraConnect",
+    role: "Device communication and migration",
+    status: "Partial",
+    items: [
+      ["Built", "Local backup export and import of memory and AI settings"],
+      ["Built", "File picker and Wi-Fi Direct / Bluetooth capability check"],
+      ["Not built", "AuraClone transfer engine"],
+      ["Planned", "Device discovery, secure pairing, direct transfer, sync"]
+    ]
+  }
+];
+
+function renderPillars(){
+  var list = document.getElementById("pillars-list");
+  if (!list) return;
+  var html = "";
+
+  PILLARS.forEach(function(p){
+    var cls = "planned";
+    if (p.status === "Built") cls = "built";
+    else if (p.status === "Partial") cls = "partial";
+    else if (p.status === "Not built") cls = "none";
+
+    html += '<div class="pillar">';
+    html += '<div class="pillar-top"><div><div class="pillar-name">' + p.name +
+      '</div><div class="pillar-role">' + p.role + '</div></div>';
+    html += '<span class="badge ' + cls + '">' + p.status + '</span></div>';
+    html += '<ul>';
+    p.items.forEach(function(it){
+      html += '<li><b>[' + it[0] + ']</b> ' + it[1] + '</li>';
+    });
+    html += '</ul></div>';
+  });
+
+  list.innerHTML = html;
+}
+
+function showPillars(open){
+  var panel = document.getElementById("pillars");
+  if (!panel) return;
+  if (open) {
+    renderPillars();
+    panel.classList.add("open");
+  } else {
+    panel.classList.remove("open");
+  }
+}
+
+var aiState = { provider:"groq", model:"", hasKey:false };
+
+function loadAISettings(){
+  if (!window.AuraNative || !AuraNative.getAISettings) return;
+  try {
+    var s = JSON.parse(AuraNative.getAISettings());
+    aiState.provider = s.provider || "groq";
+    aiState.model = s.model || "";
+    aiState.hasKey = !!s.hasKey;
+  } catch (e) {}
+}
+
+function openPanel(id){
+  var p = document.getElementById(id);
+  if (p) p.classList.add("open");
+}
+
+function closePanel(id){
+  var p = document.getElementById(id);
+  if (p) p.classList.remove("open");
+}
+
+function esc(v){
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function openAI(){
+  loadAISettings();
+  var provider = document.getElementById("ai-provider");
+  var model = document.getElementById("ai-model");
+  var key = document.getElementById("ai-key");
+  if (provider) provider.value = aiState.provider;
+  if (model) model.value = aiState.model;
+  if (key) key.value = "";
+  setText("ai-status", aiState.hasKey
+    ? "A key is saved (encrypted). Provider: " + aiState.provider
+    : "No key saved. Astra uses the built-in AuraBrain replies until you add a key.");
+  openPanel("panel-ai");
+}
+
+function saveAI(){
+  if (!window.AuraNative || !AuraNative.saveAISettings) {
+    setText("ai-status", "Native bridge is not available.");
+    return;
+  }
+  var provider = document.getElementById("ai-provider").value;
+  var model = document.getElementById("ai-model").value.trim();
+  var key = document.getElementById("ai-key").value.trim();
+  try {
+    var r = JSON.parse(AuraNative.saveAISettings(provider, key, model));
+    setText("ai-status", r.detail || (r.ok ? "Saved." : "Save failed."));
+    document.getElementById("ai-key").value = "";
+    loadAISettings();
+  } catch (e) {
+    setText("ai-status", "Save failed: " + e.message);
+  }
+}
+
+function clearAIKey(){
+  if (!window.AuraNative || !AuraNative.clearAIKey) return;
+  try {
+    var r = JSON.parse(AuraNative.clearAIKey());
+    setText("ai-status", r.detail || "Key removed.");
+    loadAISettings();
+  } catch (e) {
+    setText("ai-status", "Could not remove key: " + e.message);
+  }
+}
+
+function openSecurityCenter(){
+  var body = "Native bridge is not available.";
+  if (window.AuraNative && AuraNative.getSecurityCenter) {
+    try {
+      var d = JSON.parse(AuraNative.getSecurityCenter());
+      var html = "<div class='pillar-name'>Device checks</div><ul>";
+      (d.checks || []).forEach(function(it){
+        html += "<li><b>[" + esc(it.state) + "]</b> " + esc(it.name) + ": " + esc(it.detail) + "</li>";
+      });
+      html += "</ul><div class='pillar-name' style='margin-top:10px;'>Permissions</div><ul>";
+      (d.permissions || []).forEach(function(p){
+        html += "<li><b>[" + (p.granted ? "OK" : "WARN") + "]</b> " + esc(p.name) + "</li>";
+      });
+      html += "</ul>";
+      if (d.storage) {
+        html += "<div class='pillar-name' style='margin-top:10px;'>Encrypted storage</div><ul>";
+        html += "<li><b>[OK]</b> " + esc(d.storage.method) + " | saved items: " + esc(d.storage.entries) + "</li></ul>";
+      }
+      html += "<div class='pillar-name' style='margin-top:10px;'>Security log</div><ul>";
+      var log = d.log || [];
+      if (!log.length) html += "<li>No events yet.</li>";
+      log.slice().reverse().forEach(function(ev){
+        var t = new Date(ev.time);
+        var hh = ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2);
+        html += "<li><b>[" + (ev.ok ? "OK" : "WARN") + "]</b> " + hh + " " + esc(ev.type) + ": " + esc(ev.detail) + "</li>";
+      });
+      html += "</ul>";
+      body = html;
+    } catch (e) {
+      body = "Security Center failed: " + e.message;
+    }
+  }
+  document.getElementById("sec-body").innerHTML = body;
+  openPanel("panel-security");
+}
+
+function clearSecurityLog(){
+  if (!window.AuraNative || !AuraNative.clearSecurityLog) return;
+  AuraNative.clearSecurityLog();
+  openSecurityCenter();
+}
+
+var installedApps = [];
+
+function openApps(){
+  installedApps = [];
+  if (window.AuraNative && AuraNative.getInstalledApps) {
+    try { installedApps = JSON.parse(AuraNative.getInstalledApps()); } catch (e) { installedApps = []; }
+  }
+  var search = document.getElementById("apps-search");
+  if (search) search.value = "";
+  renderApps(installedApps);
+  openPanel("panel-apps");
+}
+
+function filterApps(){
+  var q = document.getElementById("apps-search").value.toLowerCase().trim();
+  if (!q) { renderApps(installedApps); return; }
+  renderApps(installedApps.filter(function(a){
+    return a.label.toLowerCase().indexOf(q) >= 0 || a.package.toLowerCase().indexOf(q) >= 0;
+  }));
+}
+
+function renderApps(apps){
+  var list = document.getElementById("apps-list");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!apps.length) {
+    var empty = document.createElement("div");
+    empty.className = "pillar-note";
+    empty.textContent = "No launchable apps found.";
+    list.appendChild(empty);
+    return;
+  }
+  var ul = document.createElement("ul");
+  apps.forEach(function(a){
+    var li = document.createElement("li");
+    li.style.margin = "6px 0";
+    var btn = document.createElement("button");
+    btn.textContent = "Open";
+    btn.style.cssText = "margin:0 8px 0 0;padding:6px 12px;font-size:12px;";
+    btn.addEventListener("click", function(){ launchApp(a.package); });
+    li.appendChild(btn);
+    li.appendChild(document.createTextNode(a.label + " (" + a.package + ")"));
+    ul.appendChild(li);
+  });
+  list.appendChild(ul);
+}
+
+function launchApp(pkg){
+  if (!window.AuraNative || !AuraNative.openApp) return;
+  try {
+    var r = JSON.parse(AuraNative.openApp(pkg));
+    setText("output", r.detail || (r.ok ? "Opened." : "Could not open app."));
+  } catch (e) {
+    setText("output", "Could not open app: " + e.message);
+  }
+  closePanel("panel-apps");
+}
+
+function openConnect(){
+  var status = "Native bridge is not available.";
+  if (window.AuraNative && AuraNative.getConnectStatus) {
+    try {
+      var s = JSON.parse(AuraNative.getConnectStatus());
+      status =
+        "Device: " + s.device +
+        "\nWi-Fi Direct supported: " + (s.wifiDirectSupported ? "yes" : "no") +
+        "\nBluetooth: " + (s.bluetoothEnabled ? "on" : "off or needs permission") +
+        "\nLocal backup and restore: " + (s.backupExport && s.backupImport ? "ready" : "not ready") +
+        "\nDevice-to-device transfer engine: " + (s.transferEngine ? "ready" : "not built") +
+        "\n" + (s.detail || "");
+    } catch (e) {
+      status = "Connect failed: " + e.message;
+    }
+  }
+  setText("connect-status", status);
+  setText("connect-result", "");
+  openPanel("panel-connect");
+}
+
+function doConnect(method, message){
+  if (!window.AuraNative || !AuraNative[method]) {
+    setText("connect-result", "Native bridge is not available.");
+    return;
+  }
+  setText("connect-result", message);
+  AuraNative[method]();
+}
+
+function exportBackup(){ doConnect("exportBackup", "Choose where to save the backup..."); }
+function importBackup(){ doConnect("importBackup", "Choose a backup file to restore..."); }
+function pickFile(){ doConnect("pickFile", "Choose a file to inspect..."); }
+
+window.AuraConnect = {
+  onResult: function(r){
+    setText("connect-result", r.detail || (r.ok ? "Done." : "Failed."));
+    if (r.action === "importBackup" && r.ok && window.Android && Android.reloadMemory) {
+      try { Android.reloadMemory(); } catch (e) {}
+    }
+  }
+};
+
+function openSetting(name){
+  if (!window.AuraNative || !AuraNative.openSetting) {
+    setText("output", "Native bridge is not available.");
+    return;
+  }
+  try {
+    var r = JSON.parse(AuraNative.openSetting(name));
+    setText("output", r.detail || (r.ok ? "Opened." : "Could not open settings."));
+  } catch (e) {
+    setText("output", "Could not open settings: " + e.message);
+  }
+}
+
+function testNotification(){
+  if (!window.AuraNative || !AuraNative.sendNotification) {
+    setText("output", "Native bridge is not available.");
+    return;
+  }
+  setText("output", "Sending a test notification...");
+  AuraNative.sendNotification("AuraOS", "Astra notification channel is active.");
+}
+
+window.AuraNotice = {
+  onResult: function(r){
+    setText("output", (r.ok ? "[OK]  " : "[!]   ") + (r.detail || ""));
+  }
+};
+
+/* ---------- boot sequence ---------- */
+var bootFinished = false;
+var bootSteps = [];
+
+function finishBoot(){
+  if (bootFinished) return;
+  bootFinished = true;
+  var boot = document.getElementById("boot");
+  boot.style.opacity = "0";
+  setTimeout(function(){ boot.style.display = "none"; }, 750);
+}
+
+function collectBootSteps(){
+  var steps = [];
+
+  if (!window.AuraNative) {
+    steps.push("Preview mode: native bridge is not connected");
+    return steps;
+  }
+
+  steps.push("Native bridge: " + AuraNative.getBridgeStatus());
+
+  if (Android && Android.sendCommand) {
+    steps.push("AuraBrain: online");
+  }
+
+  try {
+    var caps = JSON.parse(AuraNative.getCapabilities());
+    steps.push("Capabilities: v" + (caps.bridgeVersion || "?") + ", voice input " + (caps.voiceInput ? "on" : "off"));
+  } catch (e) {}
+
+  steps.push("Voice engine: " + AuraNative.getVoiceStatus());
+
+  try {
+    var mem = JSON.parse(AuraNative.loadMemory());
+    steps.push("Astra memory: " + mem.length + " items");
+  } catch (e) {}
+
+  try {
+    var snap = JSON.parse(AuraNative.getSystemSnapshot());
+    steps.push("Device: " + snap.device + " | Android " + snap.androidVersion);
+  } catch (e) {}
+
+  try {
+    var upd = JSON.parse(AuraNative.getUpdaterStatus());
+    steps.push("AuraOS version " + upd.versionName);
+  } catch (e) {}
+
+  return steps;
+}
+
+function runBoot(){
+  refreshStatus();
+  bootSteps = collectBootSteps();
+
+  var fill = document.getElementById("boot-fill");
+  var total = bootSteps.length + 1;
+  var i = 0;
+
+  function next(){
+    if (bootFinished) return;
+
+    if (i < bootSteps.length) {
+      setText("boot-log", bootSteps[i]);
+      i++;
+      fill.style.width = Math.round((i / total) * 100) + "%";
+      setTimeout(next, 340);
+    } else {
+      setText("boot-log", "System ready.");
+      fill.style.width = "100%";
+      setTimeout(finishBoot, 400);
+    }
+  }
+
+  next();
+}
+
+document.getElementById("boot").addEventListener("click", finishBoot);
+document.getElementById("cmd-input").addEventListener("keydown", function(e){
+  if (e.key === "Enter") submitCommand();
+});
+
+runBoot();
+tickClock();
+setInterval(tickClock, 1000);
+setInterval(refreshSnapshot, 10000);
+</script>
+
+</body>
+</html>

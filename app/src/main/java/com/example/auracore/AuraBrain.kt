@@ -4,9 +4,17 @@ class AuraBrain {
 
     private val memory = mutableListOf<String>()
 
+    fun seed(items: List<String>) {
+        memory.clear()
+        memory.addAll(items.takeLast(100))
+    }
+
+    fun history(): List<String> = memory.toList()
+
     fun think(input: String): String {
 
         memory.add(input)
+        if (memory.size > 100) memory.removeAt(0)
 
         val stage = when {
             memory.size < 3 -> "booting"

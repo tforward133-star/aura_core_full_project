@@ -1,5 +1,6 @@
 package com.example.auracore
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,6 +15,7 @@ class MainActivity : ComponentActivity() {
 
         val brain = AuraBrain()
         nativeBridge = AuraNativeBridge(this)
+        brain.seed(nativeBridge.loadMemoryList())
 
         setContent {
             WebViewScreen(brain, nativeBridge)
@@ -27,6 +29,12 @@ class MainActivity : ComponentActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         nativeBridge.onRequestPermissionsResult(requestCode, grantResults)
+    }
+
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        nativeBridge.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onDestroy() {
