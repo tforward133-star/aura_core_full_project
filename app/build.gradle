@@ -15,6 +15,25 @@ android {
         versionName "1.1"
     }
 
+    // Shared debug-only signing key committed in ci/ci-debug.keystore.
+    // Every CI debug build and every local debug build uses the same key,
+    // so a new debug APK installs over the old one. Do not use this key
+    // for a release build.
+    signingConfigs {
+        ciDebug {
+            storeFile rootProject.file('ci/ci-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.ciDebug
+        }
+    }
+
     buildFeatures {
         compose true
     }

@@ -30,6 +30,20 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Verify APK signer key
+        run: |
+          set -euo pipefail
+          apk=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          "$apksigner" verify --print-certs "$apk"
+          digest=$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)
+          expected="1e729cdfa007c1bcad88b431b18e4eb6f04d5e8182c2eac0b06d95fd7566375d"
+          if [ "${digest,,}" != "$expected" ]; then
+            echo "APK signer key changed: got '$digest', expected '$expected'"
+            exit 1
+          fi
+          echo "APK signer key is the shared CI debug key."
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
