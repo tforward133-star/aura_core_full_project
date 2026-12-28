@@ -3,7 +3,7 @@ package com.example.auracore
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.example.auracore.ui.AuraApp
+import com.example.auracore.ui.WebViewScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         val brain = AuraBrain()
 
         setContent {
-            AuraApp(brain)
+            WebViewScreen(brain)
         }
     }
 }

@@ -14,8 +14,6 @@ class AuraBrain {
             else -> "active"
         }
 
-        val last = memory.lastOrNull() ?: "none"
-
         return when {
             input.contains("hello", true) ->
                 "Hello. AuraOS online ($stage)."
@@ -24,10 +22,19 @@ class AuraBrain {
                 "State: $stage | Memory: ${memory.size}"
 
             input.contains("last", true) ->
-                "Last input: $last"
+                "Last input: $input"
 
             input.contains("memory", true) ->
                 memory.joinToString(", ")
+
+            input.contains("scan", true) ->
+                "Scan complete. No issues found ($stage mode, ${memory.size} memory nodes)."
+
+            input.contains("boost", true) ->
+                "Boost applied. AuraOS is running at full power ($stage mode)."
+
+            input.contains("secure", true) ->
+                "Security check passed. AuraOS is locked down ($stage mode)."
 
             else ->
                 "Processed: $input | state: $stage"

@@ -1,26 +1,24 @@
 package com.example.auracore.ui
 
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.webkit.JavascriptInterface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.auracore.AuraBrain
 
-class WebAppInterface {
+private class WebAppInterface(private val brain: AuraBrain) {
     @JavascriptInterface
-    fun sendCommand(command: String) {
-        println("Command: $command")
-    }
+    fun sendCommand(command: String): String = brain.think(command)
 }
 
 @Composable
-fun WebViewScreen() {
+fun WebViewScreen(brain: AuraBrain) {
     AndroidView(factory = { context ->
         WebView(context).apply {
             webViewClient = WebViewClient()
             settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            addJavascriptInterface(WebAppInterface(), "Android")
+            addJavascriptInterface(WebAppInterface(brain), "Android")
             loadUrl("file:///android_asset/index.html")
         }
     })

@@ -1,4 +1,4 @@
-Aura Core Full Build (WebView + Native Bridge)
+AuraOS (WebView + Native Bridge)
 
 Instructions:
 1. Open in Android Studio
@@ -6,6 +6,5 @@ Instructions:
 3. Run on device
 
 Features:
-- WebView UI
-- JS ↔ Android bridge
-- Stylus-ready UI base
+- WebView UI (app/src/main/assets/index.html)
+- JS to Android bridge that sends commands to AuraBrain

@@ -18,6 +18,12 @@ body {
   background:cyan;
   box-shadow:0 0 60px cyan;
 }
+#output {
+  margin-top:30px;
+  padding:0 20px;
+  min-height:24px;
+  color:white;
+}
 button {
   margin:10px;
   padding:12px 20px;
@@ -38,9 +44,12 @@ button {
 <button onclick="sendCommand('boost')">Boost</button>
 <button onclick="sendCommand('secure')">Secure</button>
 
+<div id="output"></div>
+
 <script>
 function sendCommand(cmd){
-  Android.sendCommand(cmd);
+  var reply = Android.sendCommand(cmd);
+  document.getElementById("output").textContent = reply;
 }
 </script>
 
