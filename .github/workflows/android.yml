@@ -34,11 +34,12 @@ jobs:
         run: |
           set -euo pipefail
           apk=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
-          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
-          "$apksigner" verify --print-certs "$apk"
-          digest=$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          apksigner=$(find "$sdk/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -n 1)
+          "$apksigner" verify --print-certs "$apk" | tee /tmp/apksigner-certs.txt
+          digest=$(awk -F': ' '/certificate SHA-256 digest:/ {print tolower($NF); exit}' /tmp/apksigner-certs.txt)
           expected="1e729cdfa007c1bcad88b431b18e4eb6f04d5e8182c2eac0b06d95fd7566375d"
-          if [ "${digest,,}" != "$expected" ]; then
+          if [ "$digest" != "$expected" ]; then
             echo "APK signer key changed: got '$digest', expected '$expected'"
             exit 1
           fi
